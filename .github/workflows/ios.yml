@@ -1,0 +1,29 @@
+name: iOS CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app || true
+
+      - name: Build SiuChingMing (if xcodeproj is present)
+        run: |
+          if [ -d "ios/SiuChingMing.xcodeproj" ]; then
+            xcodebuild \
+              -project ios/SiuChingMing.xcodeproj \
+              -scheme SiuChingMing \
+              -destination 'platform=iOS Simulator,name=iPhone 16' \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          else
+            echo "Add ios/SiuChingMing.xcodeproj to enable xcodebuild."
+          fi
